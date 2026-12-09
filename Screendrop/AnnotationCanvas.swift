@@ -11,6 +11,7 @@ private enum AnnotationCanvasCursor: Equatable {
     case placement
     case openHand
     case closedHand
+    case copy
     case crosshair
     case resize(CropHandle)
 
@@ -24,6 +25,8 @@ private enum AnnotationCanvasCursor: Equatable {
             .openHand
         case .closedHand:
             .closedHand
+        case .copy:
+            .dragCopy
         case .crosshair:
             .crosshair
         case .resize(let handle):
@@ -755,9 +758,14 @@ struct AnnotationCanvas: View {
             return
         }
         if hasActiveInteraction {
-            setCursor(model.isTransformingExistingAnnotation ? .closedHand : .placement)
+            if model.isCopyingAnnotation {
+                setCursor(.copy)
+            } else {
+                setCursor(model.isTransformingExistingAnnotation ? .closedHand : .placement)
+            }
         } else if model.hoveredAnnotation(at: location, imageFrame: imageFrame) != nil {
-            setCursor(.openHand)
+            let isCopyHover = model.selectedTool == .select && NSEvent.modifierFlags.contains(.option)
+            setCursor(isCopyHover ? .copy : .openHand)
         } else if model.selectedTool == .select {
             setCursor(.arrow)
         } else {

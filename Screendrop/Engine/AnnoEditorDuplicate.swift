@@ -2,7 +2,7 @@
 //  AnnoEditorDuplicate.swift
 //  Screendrop
 //
-//  Copies of shapes: Duplicate, and copy and paste.
+//  Copies of shapes: Option-drag, Duplicate, and copy and paste.
 //
 
 import Foundation
@@ -59,6 +59,13 @@ extension AnnoEditor {
             offset = Vec(offset.x + step, offset.y + step)
         }
         return offset
+    }
+
+    /// Copies the selection where it stands and selects the copies, for an Option-drag to carry
+    /// away. The caller has already marked the undo step.
+    func duplicateSelectionInPlace() {
+        guard let clip = selectionClip() else { return }
+        selectedIds = addCopies(of: clip, offset: Vec(0, 0))
     }
 
     /// Adds `clip`'s shapes on top of the document under fresh IDs. Numbered callouts carry on

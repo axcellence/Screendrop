@@ -75,6 +75,14 @@ struct AnnoSelectionBounds {
     }
 }
 
+/// Whether a move drags copies (Option-drag) rather than the shapes themselves. The copies are
+/// made on the first real movement, so an Option-click that never drags leaves nothing behind.
+enum AnnoDragCopy {
+    case none
+    case pending
+    case made
+}
+
 /// The interaction state machine. Each case holds what the drag needs to keep going.
 enum AnnoInteraction {
     case idle
@@ -82,7 +90,7 @@ enum AnnoInteraction {
     case creatingGeo(id: AnnoShapeID, origin: Vec)
     case creatingArrow(id: AnnoShapeID)
     case brushing(origin: Vec)
-    case translating(origin: Vec, initial: [AnnoShapeID: Vec])
+    case translating(origin: Vec, initial: [AnnoShapeID: Vec], copy: AnnoDragCopy)
     case resizing(handle: AnnoSelectionHandle, bounds: AnnoSelectionBounds, initial: AnnoDocument.Snapshot)
     case rotating(center: Vec, startAngle: Double, initial: AnnoDocument.Snapshot)
     case draggingArrowHandle(id: AnnoShapeID, handle: AnnoSelectionHandle)
