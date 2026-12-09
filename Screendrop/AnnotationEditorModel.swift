@@ -137,6 +137,12 @@ final class AnnotationEditorModel {
         }
     }
 
+    /// Whether the drag in progress is an Option-drag carrying copies away.
+    var isCopyingAnnotation: Bool {
+        if case .translating(_, _, let copy) = engine.interaction { return copy != .none }
+        return false
+    }
+
     private var selectedShape: AnnoShape? {
         engine.selectedIds.count == 1 ? engine.selectedShapes.first : nil
     }

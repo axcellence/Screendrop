@@ -69,7 +69,7 @@ extension AnnoEditor {
             }
             guard !selectedIds.isEmpty else { return }
             markUndo()
-            setInteraction(.translating(origin: pointer.pagePoint, initial: initialPositions()))
+            setInteraction(.translating(origin: pointer.pagePoint, initial: initialPositions(), copy: dragCopy(pointer)))
             return
         }
 
@@ -80,13 +80,18 @@ extension AnnoEditor {
            let bounds = selectionBounds,
            pointInPolygon(pointer.pagePoint, bounds.pageCorners) {
             markUndo()
-            setInteraction(.translating(origin: pointer.pagePoint, initial: initialPositions()))
+            setInteraction(.translating(origin: pointer.pagePoint, initial: initialPositions(), copy: dragCopy(pointer)))
             return
         }
 
         if !pointer.shift { selectedIds.removeAll() }
         setInteraction(.brushing(origin: pointer.pagePoint))
         setBrush(Box(pointer.pagePoint.x, pointer.pagePoint.y, 0, 0))
+    }
+
+    /// Option drags copies of the selection rather than the selection itself.
+    private func dragCopy(_ pointer: PointerInfo) -> AnnoDragCopy {
+        pointer.alt ? .pending : .none
     }
 
     private func initialPositions() -> [AnnoShapeID: Vec] {
@@ -209,8 +214,17 @@ extension AnnoEditor {
             updateArrowEnd(id: id, pointer: pointer)
         case let .brushing(origin):
             setBrush(Box.fromPoints([origin, pointer.pagePoint]))
-        case let .translating(origin, initial):
-            translate(origin: origin, initial: initial, pointer: pointer)
+        case let .translating(origin, initial, copy):
+            if copy == .pending {
+                // Wait for a real drag, so an Option-click doesn't stack a copy on the original.
+                guard !Vec.distMin(origin, pointer.pagePoint, pageDistance(forScreen: 3)) else { return }
+                duplicateSelectionInPlace()
+                let copies = initialPositions()
+                setInteraction(.translating(origin: origin, initial: copies, copy: .made))
+                translate(origin: origin, initial: copies, pointer: pointer)
+            } else {
+                translate(origin: origin, initial: initial, pointer: pointer)
+            }
         case let .resizing(handle, bounds, initial):
             resize(handle: handle, bounds: bounds, initial: initial, pointer: pointer)
         case let .rotating(center, startAngle, initial):
