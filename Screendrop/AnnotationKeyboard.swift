@@ -13,8 +13,11 @@ struct AnnotationKeyCommandHandler: NSViewRepresentable {
     let onUndo: () -> Void
     let onRedo: () -> Void
     let onSelectAll: () -> Void
-    /// Returns whether it found a picture to paste; the key passes on when it did not.
+    /// Copy, cut, paste and duplicate return whether they did anything; the key passes on when not.
+    let onCopy: () -> Bool
+    let onCut: () -> Bool
     let onPaste: () -> Bool
+    let onDuplicate: () -> Bool
     let onSelectTool: (AnnotationTool) -> Void
     let onZoomIn: () -> Void
     let onZoomOut: () -> Void
@@ -43,7 +46,10 @@ struct AnnotationKeyCommandHandler: NSViewRepresentable {
         view.onUndo = onUndo
         view.onRedo = onRedo
         view.onSelectAll = onSelectAll
+        view.onCopy = onCopy
+        view.onCut = onCut
         view.onPaste = onPaste
+        view.onDuplicate = onDuplicate
         view.onSelectTool = onSelectTool
         view.onZoomIn = onZoomIn
         view.onZoomOut = onZoomOut
@@ -64,7 +70,10 @@ final class AnnotationKeyCommandHandlerView: NSView {
     var onUndo: (() -> Void)?
     var onRedo: (() -> Void)?
     var onSelectAll: (() -> Void)?
+    var onCopy: (() -> Bool)?
+    var onCut: (() -> Bool)?
     var onPaste: (() -> Bool)?
+    var onDuplicate: (() -> Bool)?
     var onSelectTool: ((AnnotationTool) -> Void)?
     var onZoomIn: (() -> Void)?
     var onZoomOut: (() -> Void)?
@@ -155,7 +164,19 @@ final class AnnotationKeyCommandHandlerView: NSView {
                 return nil
             }
 
-            if Self.isPaste(event), self.onPaste?() == true {
+            if Self.isCommand(event, "c"), self.onCopy?() == true {
+                return nil
+            }
+
+            if Self.isCommand(event, "x"), self.onCut?() == true {
+                return nil
+            }
+
+            if Self.isCommand(event, "v"), self.onPaste?() == true {
+                return nil
+            }
+
+            if Self.isCommand(event, "d"), self.onDuplicate?() == true {
                 return nil
             }
 
@@ -251,11 +272,10 @@ final class AnnotationKeyCommandHandlerView: NSView {
             && event.charactersIgnoringModifiers?.lowercased() == "a"
     }
 
-    private static func isPaste(_ event: NSEvent) -> Bool {
-        event.modifierFlags.contains(.command)
-            && !event.modifierFlags.contains(.shift)
-            && !event.modifierFlags.contains(.option)
-            && event.charactersIgnoringModifiers?.lowercased() == "v"
+    /// Command and `key` alone, so Shift- and Option- variants stay free for their own meanings.
+    private static func isCommand(_ event: NSEvent, _ key: String) -> Bool {
+        event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command
+            && event.charactersIgnoringModifiers?.lowercased() == key
     }
 
     private static func isZoomIn(_ event: NSEvent) -> Bool {
