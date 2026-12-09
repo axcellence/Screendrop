@@ -1,6 +1,6 @@
 # This fork
 
-A personal fork of [fayazara/Screendrop](https://github.com/fayazara/Screendrop) with five additions
+A personal fork of [fayazara/Screendrop](https://github.com/fayazara/Screendrop) with six additions
 to the screenshot editor and more ways to bring an image into it. Everything else is the original
 app.
 
@@ -31,6 +31,9 @@ app.
   growing to hold it. Move it, scale it from a corner (it keeps its proportions) and draw over it;
   blur, pixelate and the highlighter work on it too. Handy for comparing two pages in one marked-up
   image. It stays a separate object when the capture is reopened.
+- **Copy and duplicate annotations.** Option-drag a shape, or a selection, to drag a copy away and
+  leave the original. `⌘C`, `⌘X` and `⌘V` copy, cut and paste shapes, in the same editor or into
+  another capture's, and `⌘D` duplicates them. Copies of numbered callouts carry on counting.
 
 A screenshot that uses the highlighter, Handwriting text or another image will not reopen for
 editing in the official app; the exported image is unaffected. A screenshot saved with notes
