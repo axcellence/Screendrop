@@ -184,7 +184,11 @@ final class LibraryCollectionView: NSCollectionView {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if flags.contains(.command), event.charactersIgnoringModifiers == "c" { command?(.copy); return }
         if flags.contains(.command), event.charactersIgnoringModifiers == "v" { paste(nil); return }
-        if flags.contains(.command), event.keyCode == 51 { command?(.trash); return }
+        // Delete (Backspace), Forward Delete and Command-Delete move the
+        // selection to Trash, behind the usual confirmation.
+        if event.keyCode == 51 || event.keyCode == 117, !flags.contains(.control), !flags.contains(.option) {
+            command?(.trash); return
+        }
         if !flags.contains(.command), !flags.contains(.control), !flags.contains(.option) {
             if event.keyCode == 49 { command?(.open); return }
             if event.keyCode == 36 { command?(.rename); return }
