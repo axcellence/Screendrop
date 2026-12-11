@@ -1,8 +1,8 @@
 # This fork
 
 A personal fork of [fayazara/Screendrop](https://github.com/fayazara/Screendrop) with six additions
-to the screenshot editor and more ways to bring an image into it. Everything else is the original
-app.
+to the screenshot editor, more ways to bring an image into it, and a Delete key in the Library.
+Everything else is the original app.
 
 ## What is different
 
@@ -34,6 +34,8 @@ app.
 - **Copy and duplicate annotations.** Option-drag a shape, or a selection, to drag a copy away and
   leave the original. `⌘C`, `⌘X` and `⌘V` copy, cut and paste shapes, in the same editor or into
   another capture's, and `⌘D` duplicates them. Copies of numbered callouts carry on counting.
+- **Delete in the Library.** With one or more captures selected, `Delete` (or `Forward Delete`)
+  asks to move them to Trash, as `⌘Delete` and the menu already did.
 
 A screenshot that uses the highlighter, Handwriting text or another image will not reopen for
 editing in the official app; the exported image is unaffected. A screenshot saved with notes
